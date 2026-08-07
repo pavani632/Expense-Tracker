@@ -1,0 +1,355 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Penny Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #2c3e50, #2E8B57);
+      display: flex;
+      margin: 0;
+      height: 100vh;
+    }
+
+    .sidebar {
+      width: 200px;
+      background: #2c3e50;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      position:fixed;
+      gap: 20px;
+      height: 100vh;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      color: #FFCC00;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: white;
+      padding: 10px;
+      display: block;
+      text-align: center;
+    }
+
+    .nav-link:hover {
+      background: #FFCC00;
+      color: black;
+      border-radius: 5px;
+    }
+
+    .main {
+    margin-left: 250px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 30px;
+      gap: 30px;
+    }
+
+    .cards-container {
+      display: flex;
+      gap: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      width: 200px;
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      transform: scale(1.05);
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      background: navajowhite;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background-color: blue;
+      color: white;
+      transform: scale(1.1);
+    }
+
+    .chart {
+      display: none;
+      width: 100%;
+      max-width: 700px;
+    }
+
+    select, input[type="date"] {
+      padding: 5px;
+      margin: 5px;
+      border-radius: 5px;
+    }
+
+    .viewformat {
+      text-align: center;
+      color: white;
+    }
+
+    label {
+      margin: 0 10px;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <div class="sidebar">
+    <h2>Penny Tracker</h2>
+    <a class="nav-link" href="/showtrans.html">Show Transactions</a>
+    <a class="nav-link" href="/report.html">Generate Report</a>
+  </div>
+
+  <div class="main">
+    <div class="cards-container">
+      <div class="card">
+        <h3>Total Balance</h3>
+        <p id="total-balance">₹ 0</p>
+      </div>
+      <div class="card">
+        <h3>Total Income</h3>
+        <p id="total-income">Loading...</p>
+      </div>
+      <div class="card">
+        <h3>Total Expenses</h3>
+        <p id="total-expense">Loading...</p>
+      </div>
+    </div>
+
+    <div class="viewformat">
+      <h3>Select Date Range</h3>
+      <input type="date" id="startDate">
+      <input type="date" id="endDate">
+
+      <h3>Choose View Format</h3>
+      <select id="chartType">
+        <option value="pie">Pie Chart</option>
+        <option value="line">Line Graph</option>
+        <option value="bar">Bar Chart</option>
+        <option value="doughnut">Doughnut Chart</option>
+      </select>
+
+      <div>
+        <input type="radio" id="incomeExpense" name="chartOption" value="incomeExpense" checked>
+        <label for="incomeExpense">Income vs Expense</label>
+
+        <input type="radio" id="categoryBreakdown" name="chartOption" value="categoryBreakdown">
+        <label for="categoryBreakdown">Category-wise Expenses Breakdown</label>
+      </div>
+
+      <button class="btn" onclick="updateChart()">Apply</button>
+    </div>
+
+    <div class="chart" style="width: 400px; height: 300px;">
+      <h3 style="color:white">Transaction Overview</h3>
+      <canvas id="transactionChart"></canvas>
+    </div>
+  </div>
+
+  <script>
+    let chartInstance;
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const incomeRes = await fetch("/transactions/total-income", { credentials: "include" });
+      const incomeData = await incomeRes.json();
+      document.getElementById("total-income").textContent = incomeRes.ok ? `₹ ${incomeData.totalIncome}` : "Error";
+
+      const expenseRes = await fetch("/transactions/total-expense", { credentials: "include" });
+      const expenseData = await expenseRes.json();
+      document.getElementById("total-expense").textContent = expenseRes.ok ? `₹ ${expenseData.totalExpense}` : "Error";
+
+      setTimeout(calculateBalance, 500);
+    });
+
+    function calculateBalance() {
+      const income = parseFloat(document.getElementById("total-income").textContent.replace("₹", "").trim()) || 0;
+      const expense = parseFloat(document.getElementById("total-expense").textContent.replace("₹", "").trim()) || 0;
+      const balance = income - expense;
+      document.getElementById("total-balance").textContent = `₹ ${balance}`;
+    }
+
+    async function updateChart() {
+      const chartType = document.getElementById("chartType").value;
+      const selectedOption = document.querySelector('input[name="chartOption"]:checked').value;
+      const startDate = document.getElementById("startDate").value;
+      const endDate = document.getElementById("endDate").value;
+      const chartContainer = document.querySelector(".chart");
+
+      if (!chartType || !startDate || !endDate) {
+        alert("Please select chart type and date range.");
+        chartContainer.style.display = "none";
+        return;
+      }
+
+      console.log("Chart Option:", selectedOption);
+      chartContainer.style.display = "block";
+
+      if (selectedOption === "incomeExpense") {
+        const { totalIncome:income = 0, totalExpense:expense = 0 } = await fetchIncomeVsExpense(startDate, endDate);
+        renderChart(chartType, income, expense);
+      } else {
+        await renderCategoryChart(chartType, startDate, endDate);
+      }
+    }
+
+    async function fetchIncomeVsExpense(startDate, endDate) {
+      try {
+        const res = await fetch(`/transactions/getIncomeVsExpense?startDate=${startDate}&endDate=${endDate}`);
+        return await res.json();
+      } catch (error) {
+        console.error("Error fetching income vs expense:", error);
+        return { income: 0, expense: 0 };
+      }
+    }
+
+    async function fetchCategoryExpenses(startDate, endDate) {
+      try {
+        const res = await fetch(`/transactions/expenses-by-category?startDate=${startDate}&endDate=${endDate}`);
+        return await res.json();
+      } catch (error) {
+        console.error("Error fetching category expenses:", error);
+        return [];
+      }
+    }
+
+    function renderChart(chartType, income, expense) {
+      const chartContainer = document.querySelector(".chart");
+      chartContainer.style.display = "block";
+
+      const ctx = document.getElementById("transactionChart").getContext("2d");
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: chartType,
+        data: {
+          labels: ["Income", "Expense"],
+          datasets: [{
+            label: "Income vs Expense",
+            data: [income, expense],
+            backgroundColor: ["#4CAF50", "#FF9800"]
+          }]
+        },
+    //     options: {
+    //       responsive: true,
+    //       plugins: { legend: { position: "bottom" ,labels: {
+    //   color: "white",font:{
+    //     size:18
+    //   }  // 👈 Change this to your desired color
+    // }  } }
+    //     }
+    options: {
+  responsive: true,
+  plugins: {
+    legend: {
+      position: "bottom",
+      labels: {
+        color: "white",
+        font: {
+          size: 18
+        },
+        generateLabels: function(chart) {
+          const data = chart.data;
+          return data.labels.map((label, i) => ({
+            text: label,
+            fillStyle: data.datasets[0].backgroundColor[i],
+            strokeStyle: data.datasets[0].borderColor ? data.datasets[0].borderColor[i] : data.datasets[0].backgroundColor[i],
+            lineWidth: 1,
+            index: i
+          }));
+        }
+      }
+    }
+  }
+}
+
+      });
+    }
+
+    async function renderCategoryChart(chartType, startDate, endDate) {
+      const categoryData = await fetchCategoryExpenses(startDate, endDate);
+      const chartContainer = document.querySelector(".chart");
+
+      if (!categoryData || categoryData.length === 0) {
+        alert("No category data found for selected date range.");
+        chartContainer.style.display = "none";
+        return;
+      }
+
+      const ctx = document.getElementById("transactionChart").getContext("2d");
+      if (chartInstance) chartInstance.destroy();
+
+      const labels = categoryData.map(item => item._id);
+      const dataValues = categoryData.map(item => item.total);
+
+      chartInstance = new Chart(ctx, {
+        type: chartType,
+        data: {
+          labels: labels,
+          datasets: [{
+            label: "Expenses by Category",
+            data: dataValues,
+            backgroundColor: [
+              "#FF6384", "#36A2EB", "#FFCE56",
+              "#4CAF50", "#FF9800", "#9C27B0", "#03A9F4"
+            ]
+          }]
+        },
+    //     options: {
+    //       responsive: true,
+    //       plugins: { legend: { position: "bottom",labels: {
+    //   color: "white",font:{
+    //     size:18
+    //   }  // 👈 Change this to your desired color
+    // } } }
+    //     }
+    options: {
+  responsive: true,
+  plugins: {
+    legend: {
+      position: "bottom",
+      labels: {
+        color: "white",
+        font: {
+          size: 18
+        },
+        generateLabels: function(chart) {
+          const data = chart.data;
+          return data.labels.map((label, i) => ({
+            text: label,
+            fillStyle: data.datasets[0].backgroundColor[i],
+            strokeStyle: data.datasets[0].borderColor ? data.datasets[0].borderColor[i] : data.datasets[0].backgroundColor[i],
+            lineWidth: 1,
+            index: i
+          }));
+        }
+      }
+    }
+  }
+}
+
+      });
+
+      chartContainer.style.display = "block";
+    }
+  </script>
+</body>
+</html>

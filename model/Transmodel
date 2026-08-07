@@ -1,0 +1,12 @@
+
+let mongoose=require("mongoose")
+let transSchema=new mongoose.Schema({
+    email: {type:String,required:true}, 
+    transtype:{type:String,required:true},
+    amt:{type:Number,required:true},
+    categories:{type:String,required:true},
+    date:{type:Date,required:true},
+    des:{type:String,required:true}
+});
+
+module.exports=mongoose.model('Transmodel',transSchema)

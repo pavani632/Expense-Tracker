@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SignUp</title>
+    <style>
+        h1{
+            text-align: center;
+            margin-top: 2px;
+        } 
+        .sub label{
+            padding-top: none;
+            display:block;
+            padding:2px;        
+        }
+        .sub input{
+            width:80%;
+            padding: 3px;
+        }
+        .sub{
+            margin-left: 5%;
+            padding:2px;
+        }
+        .sub1 label{
+            padding-top: none;
+            display:block;
+            padding:2px;        
+        }
+        .sub1{
+            margin-left: 5%;
+            padding:2px;
+        }
+        body{
+            /* margin-top: 8%;
+            margin-left: 35%;
+            max-width: 350px; */
+            background:url(/images/expbg.jpg);
+            background-repeat: no-repeat;
+            background-size: cover;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            /* width:100%; */
+        }
+        .main{
+            background-color:honeydew;
+            padding:20px;
+            box-shadow: 0px 0px 10px blue;
+            width: 300px;
+        }
+        .head{
+            text-align: center;
+            color: rgb(44, 32, 211);
+            /* background-color: brown; */
+            margin-bottom: 5px;
+        }
+        button{
+
+            text-decoration: none;
+            margin-top: 20px;
+            margin-left: 18px;
+            width:80%;
+            padding:2px;
+            font-size: larger;
+            color:white;
+            background-color: green;
+            transition: transform 0.3s ease;
+        }
+        button:hover{
+            background-color: rgb(14, 53, 139);
+        }
+        h4{
+            margin-left: 70px;
+        }
+
+    </style>
+</head>
+<body spellcheck="true">
+    <div class="main">
+        <form class="form"  action="/signup" method ="post">
+            <h1 class="head">Sign Up</h1>
+            <h4>Join our community now</h4>
+            <div class="sub">
+                <label for="username">UserName:</label>
+                <input type="text" name="username" placeholder="Enter username" required>
+            </div>
+            <div class="sub">
+                <label for="email">Email:</label>
+                <input type="email" name="email" id="email" placeholder="Enter your email" required oninput="validateEmail()"><br>
+                <span id="emailError" style="color: red;"></span>
+            </div>
+            <div class="sub">
+                <label for="mobileno">Mobile Number:</label>
+                <input type="tel" name="mobileno" placeholder="Enter your Mobile Number" required>
+            </div>
+            <div class="sub">
+                <label for="occupation">Occupation:</label>
+                <input type="text" name="occupation" placeholder="Enter your occupation" required>
+            </div>
+            <div class="sub">
+                <label for="pwd">Password:</label>
+                <input type="password" id="password" name="pwd" placeholder="Enter your password" required>
+            </div>
+            <div class="sub">
+                <label for="confirmpwd">Confirm Password:</label>
+                <input type="password" id="confirmpwd" name="confirmpwd" placeholder="Confirm your Password" required>
+            </div>
+            <span id="message" class="sub"></span>
+            <br>
+            <button>Submit</button>
+        </form>
+    </div>
+<script>
+    function validateEmail() {
+        let emailField = document.getElementById("email");
+        let emailError = document.getElementById("emailError");
+        let emailPattern = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+
+        if (!emailPattern.test(emailField.value)) {
+            emailError.textContent = "Please enter a valid Gmail address";
+        } else {
+            emailError.textContent = "";
+        }
+    }
+
+
+</script>
+
+    
+</body>
+</html>
+
+
+
+

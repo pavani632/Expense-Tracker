@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Category - Expense Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #2c3e50, #2E8B57);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .form-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            width: 350px;
+            text-align: center;
+        }
+
+        h1 {
+            color:#2E8B57;
+            margin-bottom: 15px;
+            background: linear-gradient(to right, #2E8B57,#2c3e50);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            background: #2E8B57;
+            color: white;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            /* transition: transform  0.3s ease; */
+            -webkit-transform: rotate(0deg);
+            transform: rotate(0deg);
+
+        }
+
+        .btn:hover {
+            background-color:green;
+            -webkit-transform: rotate(5deg) scale(1.1);
+            transform: rotate(5deg) scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1>Add Category</h1>
+        <form action="main.html" target="_parent">
+            <div class="form-group">
+                <label for="cattype">Type:</label>
+                <select name="sel" id="cattype">
+                    <option value="Income">Income</option>
+                    <option value="Expense">Expense</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="catname">Name:</label>
+                <input type="text" name="text" id="catname" placeholder="Enter category name" required>
+            </div>
+            <button class="btn" onclick="saveCategory()">Add Category</button>
+            <button class="btn" onclick="clearCategories(event)">Clear Categories</button>
+
+        </form>
+    </div>
+    <script>
+        
+    function saveCategory() {
+            let type = document.getElementById("cattype").value;
+            let name = document.getElementById("catname").value.trim();
+
+            if (name === "") {
+                alert("Category name cannot be empty.");
+                return;
+            }
+
+            let categories = JSON.parse(localStorage.getItem("categories")) || [];
+
+            // Check if the category already exists
+            let exists = categories.some(cat => cat.name === name && cat.type === type);
+
+            if (!exists) {
+                categories.push({ name: name, type: type });
+                localStorage.setItem("categories", JSON.stringify(categories));
+                alert("Category added successfully!");
+            } else {
+                alert("Category already exists!");
+            }
+        }
+             document.getElementById("catname").value = ""; // Clear input field
+            function clearCategories(event) {
+                event.preventDefault(); // Prevent form submission
+                localStorage.removeItem("categories");
+                alert("All categories have been cleared!");
+            }
+
+    </script>
+    
+    
+</body> 
+</html>

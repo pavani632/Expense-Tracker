@@ -1,0 +1,72 @@
+.hh1{
+    /* white-space: nowrap;
+    flex: 1; */
+    text-align: left;
+    margin-left: 145px;
+    margin-top: 150px;
+    font-size: 35px;
+    font-family:'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+}
+.hh2{
+    flex: 1;
+    text-align: left;
+    margin-left: 145px;
+    margin-top: 2px;
+    font-size: 35px;
+    font-family:'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+}
+
+body{
+    background-image: url(/images/expbg.jpg);
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+.div1{
+    display: flex;
+    gap: 40px;
+    margin-left: 1150px;
+    text-align:right;
+    font-size: 20px;
+    text-decoration: none;
+}
+.img1{
+    width: 50px;
+    height: 50px;
+}
+a{
+    text-decoration: none;
+}
+a:hover{
+    background-color:chartreuse;
+    /* transform:scale(1.05) */
+    transform: translateY(20px) 
+}
+.btn{
+    display: inline-block;
+    font-size: 20px;
+    background-color: aqua;
+    color: black;
+    padding: 15px;
+
+}
+.btn1{
+    margin-left: 190px;
+    display: inline-block;
+    font-size: 20px;
+    background-color: aqua;
+    color: black;
+    padding: 15px;
+    align-items: center;
+
+}
+/* .as{
+    margin-top: 10px;
+    margin-left: 800px;
+} */
+.main{
+    margin-top: 50px;
+    display: flex;
+    gap: 100px;
+    /* flex-direction: row; */
+    /* justify-content: space-around; */
+ }

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker - Home</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #2c3e50, #2E8B57);
+            color: white;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+        .container {
+            padding: 50px;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px;
+            display: inline-block;
+            width: 200px;
+        }
+        .cta-button {
+            background: #ffcc00;
+            color: black;
+            padding: 10px 20px;
+            font-size: 18px;
+            border: none;
+            cursor: pointer;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+        .cta-button:hover {
+            background: #ffaa00;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Welcome to Your Expense Tracker</h1>
+        <p>Manage your finances easily and efficiently.</p>
+
+        <div class="card">
+            <h3>Total Balance</h3>
+            <p id="total-balance">₹ 15,000</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Income</h3>
+            <p id="total-income">Loading.....</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Expenses</h3>
+            <p id="total-expense">Loading........</p>
+        </div>
+
+        <br>
+        <button class="cta-button" id="add-expense-btn">Add Expense</button>
+        <button class="cta-button" id="view-reports-btn">View Reports</button>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        const response = await fetch("/transactions/total-income", {
+            method: "GET",
+            credentials: "include"  // ✅ Ensures cookies are sent
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            document.getElementById("total-income").textContent = `₹ ${data.totalIncome}`; // ✅ Update the page
+        } else {
+            console.error("Error fetching total income:", data.message);
+            document.getElementById("total-income").textContent = "Error loading data";
+        }
+    } catch (error) {
+        console.error("Error:", error);
+        document.getElementById("total-income").textContent = "Error loading data";
+    }
+});
+
+document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        const response = await fetch("/transactions/total-expense", {
+            method: "GET",
+            credentials: "include"  // ✅ Ensures cookies are sent
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            document.getElementById("total-expense").textContent = `₹ ${data.totalExpense}`; // ✅ Update the page
+        } else {
+            console.error("Error fetching total expense:", data.message);
+            document.getElementById("total-expense").textContent = "Error loading data";
+        }
+    } catch (error) {
+        console.error("Error:", error);
+        document.getElementById("total-expense").textContent = "Error loading data";
+    }
+});
+
+async function calculateBalance() {
+    try {
+        // Get total income and total expense values from the page
+        const incomeText = document.getElementById("total-income").textContent.replace("₹", "").trim();
+        const expenseText = document.getElementById("total-expense").textContent.replace("₹", "").trim();
+
+        // Convert to numbers (default to 0 if not a valid number)
+        const totalIncome = parseFloat(incomeText) || 0;
+        const totalExpense = parseFloat(expenseText) || 0;
+
+        // Calculate balance
+        const totalBalance = totalIncome - totalExpense;
+
+        // Update balance in the page
+        document.getElementById("total-balance").textContent = `₹ ${totalBalance}`;
+    } catch (error) {
+        console.error("Error calculating balance:", error);
+        document.getElementById("total-balance").textContent = "Error loading data";
+    }
+}
+
+// Wait for both income and expense to load, then calculate balance
+setTimeout(calculateBalance, 1000);
+
+document.getElementById("add-expense-btn").addEventListener("click", function () {
+    // Redirect to the add expense page
+    window.location.href = "/addtransaction.html";
+});
+
+document.getElementById("view-reports-btn").addEventListener("click", function () {
+    // Redirect to the reports page
+    window.location.href = "/report.html";
+});
+    </script>
+</body>
+</html>

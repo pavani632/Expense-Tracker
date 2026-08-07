@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        h1{
+            text-align: center;
+            margin-top: 2px;
+        } 
+        .sub label{
+            padding-top: none;
+            display:block;
+            padding:2px;        
+        }
+        .sub input{
+            width:80%;
+            padding: 3px;
+        }
+        .sub{
+            margin-left: 5%;
+            padding:2px;
+        }
+        .sub1 label{
+            padding-top: none;
+            display:block;
+            padding:2px;        
+        }
+        .sub1{
+            margin-left: 5%;
+            padding:2px;
+        }
+        body{
+            margin-top: 8%;
+            margin-left: 35%;
+            max-width: 350px;
+            background:url(/images/expbg.jpg);
+            background-repeat: no-repeat;
+            background-size: cover;
+            /* width:100%; */
+        }
+        .main{
+            background-color:honeydew;
+            padding:10px;
+            box-shadow: 0px 0px 10px blue;
+        }
+        .head{
+            text-align: center;
+            color: rgb(44, 32, 211);
+            /* background-color: brown; */
+            margin-bottom: 5px;
+        }
+        button{
+            text-decoration: none;
+            margin-bottom: 8px;
+            margin-top: 10px;
+            margin-left: 18px;
+            width:80%;
+            padding:3px;
+            font-size: larger;
+            color:white;
+            background-color: green;
+            border-radius: 3px;
+            border: none;
+            transition: transform 0.3s ease;
+        }
+        button:hover{
+            background-color: rgb(14, 53, 139);
+        }
+        h4{
+            margin-left: 70px;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="main">
+        <form id="loginform" class="form" action="/login"  method="post">
+            <h1 class="head">Log in</h1>
+            <div class="sub">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" placeholder="Enter your email" required>
+            </div>
+            <div class="sub">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" placeholder="Enter your password" required>
+            </div>
+            <button type="submit">Submit</button>                        
+        </form>
+    </div>
+    <script>
+        document.getElementById("loginform").addEventListener("submit", async (event) => {
+            event.preventDefault(); // Prevent default form submission
+
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+
+            try {
+                const response = await fetch("/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    window.top.location.href = "/login/main";
+                } else {
+                    document.getElementById("error-message").textContent = data.message;
+                }
+            } catch (error) {
+                document.getElementById("error-message").textContent = "Error logging in!";
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        h1 {
+            text-align: center;
+            margin-top: 2px;
+        } 
+        .sub label {
+            display: block;
+            padding: 2px;        
+        }
+        .sub input {
+            width: 80%;
+            padding: 3px;
+        }
+        .sub {
+            margin-left: 5%;
+            padding: 2px;
+        }
+        body {
+            margin-top: 8%;
+            margin-left: 35%;
+            max-width: 350px;
+            background: url(/images/expbg.jpg);
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        .main {
+            background-color: honeydew;
+            padding: 10px;
+            box-shadow: 0px 0px 10px blue;
+        }
+        .head {
+            text-align: center;
+            color: rgb(44, 32, 211);
+            margin-bottom: 5px;
+        }
+        button {
+            text-decoration: none;
+            margin-bottom: 8px;
+            margin-top: 10px;
+            margin-left: 18px;
+            width: 80%;
+            padding: 3px;
+            font-size: larger;
+            color: white;
+            background-color: green;
+            border-radius: 3px;
+            border: none;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: rgb(14, 53, 139);
+        }
+    </style>
+</head>
+<body>
+    <div class="main">
+        <form id="loginform" class="form">
+            <h1 class="head">Log in</h1>
+            <div class="sub">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" placeholder="Enter your email" required>
+            </div>
+            <div class="sub">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" placeholder="Enter your password" required>
+            </div>
+            <button type="submit">Submit</button>                        
+        </form>
+    </div>
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                console.log("🟢 DOM Loaded, attaching event listener...");
+    
+                const loginForm = document.getElementById("loginform");
+    
+                if (!loginForm) {
+                    console.error("🔴 Form element not found! Check your HTML.");
+                    return;
+                }
+    
+                loginForm.addEventListener("submit", async function (event) {
+                    event.preventDefault(); // ✅ Prevent form from refreshing
+    
+                    const email = document.getElementById("email").value.trim();
+                    const password = document.getElementById("password").value.trim();
+    
+                    if (!email || !password) {
+                        alert("⚠️ Please enter both email and password.");
+                        return;
+                    }
+    
+                    console.log("🔵 Attempting login with:", email, password);
+    
+                    try {
+                        const response = await fetch("/login", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ email, password }),
+                        });
+    
+                        const data = await response.json();
+                        console.log("🟢 Server Response:", data);
+    
+                        if (response.ok) {
+                            console.log("✅ Login Successful, storing in localStorage...");
+                            localStorage.setItem("userEmail", email);
+                            window.location.href = "/profile"; // Redirect to profile
+                        } else {
+                            console.error("🔴 Login Failed:", data.message);
+                            alert(data.message);
+                        }
+                    } catch (error) {
+                        console.error("🔥 Error:", error);
+                        alert("⚠️ Something went wrong. Please try again.");
+                    }
+                });
+            });
+        </script>
+        
+</body>
+</html> -->

@@ -1,0 +1,195 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Transaction Report</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #2E8B57, #2c3e50);
+      /* background: #f0f0f0; */
+      margin: 0;
+      padding: 20px;
+    }
+
+    .h2 {
+      text-align: center;
+      color: white;
+    }
+
+    .controls {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    label{
+      color: white;
+    }
+    input[type="date"], button {
+      padding: 8px;
+      margin: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+
+    }
+
+    button {
+      /* background-color: #2c3e50; */
+      background: linear-gradient(to right, #2c3e50, #2E8B57);
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: honeydew;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #4CAF50;
+      color: white;
+    }
+
+    .income {
+      background-color: #e8f5e9;
+    }
+
+    .expense {
+      background-color: #ffebee;
+    }
+
+    #summary {
+      text-align: center;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    #loading {
+      text-align: center;
+      margin-top: 10px;
+      display: none;
+      font-weight: bold;
+      color: #555;
+    }
+
+    h2{
+      text-align: center;
+    }
+    #reportSection {
+      padding: 10px;
+      background: white;
+    }
+  </style>
+</head>
+<body>
+  
+  <h2 class="h2">View Your Financial Report Between Dates</h2>
+  <div class="controls">
+    <label>Start Date: <input type="date" id="startDate"></label>
+    <label>End Date: <input type="date" id="endDate"></label>
+    <button onclick="generateReport()">Generate Report</button>
+    <button onclick="exportPDF()">Export PDF</button>
+  </div>
+
+  <div id="loading">Loading...</div>
+
+  <div id="reportSection">
+    <h2>Transaction Report</h2>
+    <p id="dateRange" style="text-align:center; margin-bottom: 10px;"></p>
+    <table id="reportTable">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Type</th>
+          <th>Category</th>
+          <th>Amount</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Rows will be inserted dynamically -->
+      </tbody>
+    </table>
+
+    <div id="summary"></div>
+  </div>
+
+  <script>
+    async function generateReport() {
+      const start = document.getElementById("startDate").value;
+      const end = document.getElementById("endDate").value;
+      const tbody = document.querySelector("#reportTable tbody");
+      const loading = document.getElementById("loading");
+      const summary = document.getElementById("summary");
+      const dateRange = document.getElementById("dateRange");
+      dateRange.innerText = start && end ? `From ${start} to ${end}` : '';
+
+      tbody.innerHTML = "";
+      summary.innerText = "";
+      loading.style.display = "block";
+
+      try {
+  const res = await fetch(`/transactions/getByDateRange?startDate=${start}&endDate=${end}`);
+  const result = await res.json();
+  const transactions = result.data || [];
+
+  let totalIncome = 0, totalExpense = 0;
+
+  transactions.forEach(txn => {
+    const row = document.createElement("tr");
+    row.className = txn.transtype === "Income" ? "income" : "expense";
+
+    row.innerHTML = `
+      <td>${new Date(txn.date).toLocaleDateString()}</td>
+      <td>${txn.transtype}</td>
+      <td>${txn.categories}</td>
+      <td>₹${txn.amt}</td>
+      <td>${txn.des || "-"}</td>
+    `;
+
+    tbody.appendChild(row);
+
+    if (txn.transtype === "Income") totalIncome += txn.amt;
+    else totalExpense += txn.amt;
+  });
+
+  summary.innerText = `Total Income: ₹${totalIncome} | Total Expense: ₹${totalExpense}`;
+} catch (error) {
+  alert("Error generating report: " + error.message);
+}
+
+      finally {
+        loading.style.display = "none";
+      }
+    }
+
+    function exportPDF() {
+      const element = document.getElementById("reportSection");
+      const opt = {
+        margin: 0.5,
+        filename: 'Transaction_Report.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+      };
+
+      html2pdf().set(opt).from(element).save();
+    }
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css"/>
+    <style>
+        body{
+            font-family: Arial,  sans-serif;
+            background: linear-gradient(to right, #2c3e50, #2E8B57);
+            /* margin-top: 8%;
+            margin-left: 35%;
+            max-width: 350px; */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh ;
+            margin: 0;
+        }
+        .main{
+            flex-grow:1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            /*background-color:honeydew;
+            padding:20px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+            text-align: center;*/
+            /* width: 350px;  */
+        
+        }
+        .head{
+            text-align: center;
+            color:#2E8B57;
+            background:linear-gradient(to right,#2E8B57,#2c3e50);
+            margin-bottom: 15px;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .sub{
+            /* padding-top: none;
+            display:block;
+            padding:2px;  
+            font-size: large;  */
+            text-align: left;
+            margin-bottom: 15px;     
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+            color:#2c3e50;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .btn {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            background: #2E8B57;
+            color: white;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            /* transition: transform  0.3s ease; */
+            -webkit-transform: rotate(0deg);
+            transform: rotate(0deg);
+
+        }
+        .btn:hover {
+            background-color:green;
+            -webkit-transform: rotate(5deg) scale(1.1);
+            transform: rotate(5deg) scale(1.1);
+        }
+        .sidebar {
+            width: 200px;
+            background: #161625;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            height: 100vh; /* Full height */
+        }
+        .sidebar h2 {
+            text-align: center;
+            font-size: 20px;
+            color: #FFCC00;
+        }
+        .nav-link {
+            text-decoration: none;
+            color: white;
+            padding: 10px;
+            display: block;
+            transition: 0.3s;
+            cursor: pointer;
+            text-align: center;
+        }
+        .nav-link:hover {
+            background: #FFCC00;
+            color: black;
+            border-radius: 5px;
+        }
+        .form {
+            background-color: honeydew;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            width: 350px;
+        }
+
+
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>Penny Tracker</h2>
+        <a class="nav-link" href="/showtrans.html">Show Transactions</a>
+        <a class="nav-link" href="/addtransaction.html">Add Transaction</a>
+    </div>
+    <div class="main">
+        <form class="form" id="transactionForm" action="/transactions" method="post">
+            <h1 class="head">Add Transaction</h1>
+            <div class="sub">
+                <label for="transtype">Type:</label>
+                <select id="transtype" name="transtype" >
+                    <option value="Income">Income</option>
+                    <option value="Expense">Expense</option>
+                </select>
+            </div>
+            <div class="sub">
+                <label for="amt">Amount:</label>
+                <input type="number" name="amt" placeholder="Enter Ammount" required>
+            </div>
+            <div class="sub">
+                <label for="cat">Category:</label>
+                <select id="categories" name="categories">
+                    <option value="">Select a Category</option>
+                    <!-- <option value="">Salary</option> -->
+                </select>
+            </div>
+            <div class="sub">
+                <label for="date">Date:</label>
+                <input type="date" name="date" required>
+            </div>
+            <div class="sub">
+                <label for="des">Description:</label>
+                <input type="textarea" name="des" placeholder="Enter Description" required>
+            </div>
+            <button class="btn">Submit Transaction</button>                        
+        </form>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script>
+
+    function loadCategories() {
+        let categories = JSON.parse(localStorage.getItem("categories")) || [];
+        let selectedType = document.getElementById("transtype").value; // Get selected type (Income/Expense)
+        let categorySelect = document.getElementById("categories");
+
+        // Clear existing options
+        categorySelect.innerHTML = '<option value="">Select a Category</option>';
+
+        // Filter and add categories based on selected type
+        categories
+            .filter(category => category.type === selectedType)  // Filter by selected type
+            .forEach(category => {
+                let option = document.createElement("option");
+                option.value = category.name;
+                option.textContent = category.name;
+                categorySelect.appendChild(option);
+            });
+    }
+
+    // Load categories when the page loads
+    window.onload = function() {
+        loadCategories(); 
+
+        // Update categories when type is changed
+        document.getElementById("transtype").addEventListener("change", loadCategories);
+    };
+    const playSuccessSound = () => {
+      const audio = new Audio('/sounds/success-1-6297.mp3'); // Ensure this file exists
+      audio.play();
+    };
+    document.getElementById("transactionForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const form = e.target;
+      const formData = {
+        transtype: form.transtype.value,
+        amt: form.amt.value,
+        categories: form.categories.value,
+        date: form.date.value,
+        des: form.des.value
+      };
+
+      try {
+        const response = await fetch("/transactions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(formData)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          Toastify({
+            text: "✅ Transaction added successfully!",
+            duration: 2000,
+            gravity: "top",
+            position: "right",
+            backgroundColor: "#2E8B57",
+          }).showToast();
+          playSuccessSound();
+
+          form.reset(); // Optional: Clear the form after submission
+          loadCategories(); // Reload categories in case of type change
+        } else {
+          Toastify({
+            text: result.message || "❌ Failed to add transaction",
+            duration: 3000,
+            gravity: "top",
+            position: "right",
+            backgroundColor: "red",
+          }).showToast();
+        }
+      } catch (error) {
+        console.error("Error submitting transaction:", error);
+        Toastify({
+          text: "⚠️ Something went wrong!",
+          duration: 3000,
+          gravity: "top",
+          position: "right",
+          backgroundColor: "orange",
+        }).showToast();
+      }
+    });
+
+
+    </script>
+</body>
+</html>
